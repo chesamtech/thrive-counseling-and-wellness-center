@@ -64,11 +64,12 @@ function getLocalDateString() {
 
 dateInput.min = getLocalDateString();
 
-dateInput.addEventListener("change", async () => {
-  const date = dateInput.value;
 
+async function loadAvailability(date, preferredTime = "") {
+    document.querySelector("#next-appointment-suggestion")?.remove();
   timeSelect.replaceChildren();
   timeSelect.disabled = true;
+  message.textContent = "";
 
   const placeholder = document.createElement("option");
   placeholder.value = "";
@@ -79,8 +80,6 @@ dateInput.addEventListener("change", async () => {
     placeholder.textContent = "Select a date first";
     return;
   }
-
-  message.textContent = "";
 
   try {
     const response = await fetch(
@@ -111,10 +110,74 @@ dateInput.addEventListener("change", async () => {
 
     if (availableSlots.length === 0) {
       firstOption.textContent = "No available times for this date";
-      message.textContent = "Please choose another date.";
       timeSelect.disabled = true;
-    } else {
-      timeSelect.disabled = false;
+
+      message.textContent =
+        "Sorry, all appointments on this date are booked. Checking the next available appointment...";
+
+      const nextResponse = await fetch(
+        `${BOOKING_API}/api/availability/next?after=${encodeURIComponent(date)}`
+      );
+
+      const nextResult = await nextResponse.json();
+
+      if (!nextResponse.ok) {
+        message.textContent =
+          "This date is fully booked. No alternative appointments were found in the next 30 days. Please try another date.";
+        return;
+      }
+
+      const suggestedDate = new Date(`${nextResult.date}T12:00:00`);
+
+      const readableDate = suggestedDate.toLocaleDateString("en-KE", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+
+      message.textContent =
+        `The nearest available appointment is ${readableDate} at ${nextResult.time}.`;
+
+      const suggestionButton = document.createElement("button");
+      suggestionButton.type = "button";
+      suggestionButton.id = "next-appointment-suggestion";
+      suggestionButton.className = "button button-primary";
+      suggestionButton.textContent = "Use this appointment";
+
+      message.insertAdjacentElement("afterend", suggestionButton);
+
+      suggestionButton.addEventListener("click", async () => {
+        suggestionButton.disabled = true;
+        dateInput.value = nextResult.date;
+
+        await loadAvailability(nextResult.date, nextResult.time);
+
+        if (timeSelect.querySelector(`option[value="${nextResult.time}"]`)) {
+          timeSelect.value = nextResult.time;
+          message.textContent =
+            `Selected ${readableDate} at ${nextResult.time}. You can now submit your booking.`;
+        } else {
+          message.textContent =
+            "That appointment is no longer available. Please choose another time.";
+        }
+
+        suggestionButton.remove();
+      });
+
+      return;
+    }
+
+    timeSelect.disabled = false;
+
+    if (preferredTime) {
+      const matchingOption = Array.from(timeSelect.options).find(
+        option => option.value === preferredTime
+      );
+
+      if (matchingOption) {
+        timeSelect.value = preferredTime;
+      }
     }
 
   } catch (error) {
@@ -130,7 +193,12 @@ dateInput.addEventListener("change", async () => {
     message.textContent =
       "We couldn't load appointment times. Please try again.";
   }
+}
+
+dateInput.addEventListener("change", async () => {
+  await loadAvailability(dateInput.value);
 });
+
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
