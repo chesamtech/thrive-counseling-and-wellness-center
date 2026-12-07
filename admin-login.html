@@ -1,0 +1,81 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrator Login | Thrive</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .admin-login {
+      max-width: 430px;
+      margin: 90px auto;
+      padding: 35px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.08);
+    }
+
+    .admin-login h1 {
+      color: #005B63;
+      margin-bottom: 10px;
+    }
+
+    .admin-login input {
+      width: 100%;
+      padding: 13px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 7px;
+      box-sizing: border-box;
+    }
+
+    .admin-login button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 15px;
+      background: #005B63;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    #login-message {
+      margin-top: 15px;
+      color: #b42318;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="admin-login">
+    <h1>Thrive Admin</h1>
+    <p>Sign in to manage appointments.</p>
+
+    <form id="admin-login-form">
+      <input
+        type="email"
+        id="admin-email"
+        placeholder="Administrator email"
+        required
+      >
+
+      <input
+        type="password"
+        id="admin-password"
+        placeholder="Password"
+        required
+      >
+
+      <button type="submit">Sign In</button>
+    </form>
+
+
+
+    <p id="login-message" role="alert"></p>
+  </main>
+
+  <script type="module" src="admin-login.js"></script>
+</body>
+</html>

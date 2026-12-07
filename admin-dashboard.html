@@ -1,0 +1,213 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Thrive</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    body {
+      background: #f5f7f8;
+      margin: 0;
+      color: #123B4F;
+    }
+
+    .dashboard-header {
+      background: #005B63;
+      color: white;
+      padding: 22px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .dashboard-header h1 {
+      margin: 0;
+      font-size: 25px;
+    }
+
+    .dashboard-header p {
+      margin: 6px 0 0;
+      opacity: .85;
+    }
+
+    .dashboard-header button {
+      background: white;
+      color: #005B63;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .dashboard-container {
+      max-width: 1150px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    .welcome-section {
+      margin-bottom: 25px;
+    }
+
+    .welcome-section h2 {
+      margin-bottom: 8px;
+      font-size: 28px;
+    }
+
+    .welcome-section p {
+      color: #64748b;
+      margin-top: 0;
+    }
+
+    .dashboard-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 5px 20px rgba(18, 59, 79, .05);
+      border: 1px solid #edf0f2;
+    }
+
+    .stat-card p {
+      color: #64748b;
+      margin: 0 0 12px;
+    }
+
+    .stat-card h3 {
+      font-size: 30px;
+      margin: 0;
+      color: #005B63;
+    }
+
+    .appointments-panel {
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 5px 20px rgba(18, 59, 79, .05);
+      border: 1px solid #edf0f2;
+    }
+
+    .appointments-panel h2 {
+      margin-top: 0;
+    }
+
+    #appointments-list {
+      display: grid;
+      gap: 15px;
+    }
+
+    .appointment-card {
+      border: 1px solid #e5e7eb;
+      border-left: 5px solid #E0BBAB;
+      border-radius: 10px;
+      padding: 18px;
+      background: #fffdfc;
+    }
+
+    .appointment-card h3 {
+      margin: 0 0 12px;
+      color: #005B63;
+    }
+
+    .appointment-card p {
+      margin: 7px 0;
+      color: #475569;
+      overflow-wrap: anywhere;
+    }
+
+    .status-label {
+      display: inline-block;
+      background: #e8f5ee;
+      color: #247a48;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    #appointments-status {
+      color: #64748b;
+      margin-bottom: 20px;
+    }
+
+    .dashboard-footer {
+      text-align: center;
+      color: #94a3b8;
+      padding: 30px 15px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .dashboard-container {
+        margin-top: 25px;
+      }
+
+      .appointments-panel {
+        padding: 18px;
+      }
+
+      .welcome-section h2 {
+        font-size: 23px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="dashboard-header">
+    <div>
+      <h1>Thrive Admin</h1>
+      <p>Appointment Management</p>
+    </div>
+
+    <button id="sign-out-button" type="button">Sign Out</button>
+  </header>
+
+  <main class="dashboard-container">
+    <section class="welcome-section">
+      <h2>Welcome back 👋</h2>
+      <p>Here is an overview of your counselling appointments.</p>
+    </section>
+
+    <section class="dashboard-stats">
+      <div class="stat-card">
+        <p>Total Appointments</p>
+        <h3 id="total-appointments">—</h3>
+      </div>
+
+      <div class="stat-card">
+        <p>Confirmed</p>
+        <h3 id="confirmed-appointments">—</h3>
+      </div>
+
+      <div class="stat-card">
+        <p>Other Statuses</p>
+        <h3 id="other-appointments">—</h3>
+      </div>
+    </section>
+
+    <section class="appointments-panel">
+      <h2>Appointments</h2>
+      <p id="appointments-status">Verifying administrator access...</p>
+      <div id="appointments-list"></div>
+    </section>
+  </main>
+
+  <footer class="dashboard-footer">
+    Thrive Counseling and Wellness Center · Healing • Growth • Balance
+  </footer>
+
+  <script type="module" src="admin-dashboard.js"></script>
+</body>
+</html>

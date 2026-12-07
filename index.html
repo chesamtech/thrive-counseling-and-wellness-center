@@ -89,7 +89,6 @@
     </div>
     <p>Support for different experiences, relationships and stages of life.</p>
   </div>
-
   <div class="service-grid">
     <article class="service-card">
       <span class="service-icon">♡</span>
@@ -137,7 +136,6 @@
     </div>
     <p>Access counselling and emotional wellbeing support in a way that works for you.</p>
   </div>
-
   <div class="service-grid">
     <article class="service-card">
       <span class="service-icon">⌂</span>
@@ -184,27 +182,66 @@
         <p>Send an appointment request and connect with the counsellor to discuss availability.</p>
         <p class="small-note">Please avoid sharing sensitive personal or medical details in this form.</p>
       </div>
-      <form id="appointment-form" class="appointment-form">
-        <label for="client-name">Your name</label>
-        <input id="client-name" name="name" autocomplete="name" required placeholder="How should we address you?">
-        <label for="client-phone">Your phone number</label>
-        <input id="client-phone" name="phone" type="tel" autocomplete="tel" required placeholder="e.g. 07xx xxx xxx">
-        <label for="session-type">What would you like support with?</label>
-        <select id="session-type" name="service" required>
-          <option value="">Choose a service</option>
-          <option>Individual Counselling</option>
-          <option>Family &amp; Relationship Counselling</option>
-          <option>Grief &amp; Bereavement Support</option>
-          <option>Stress &amp; Anxiety Management</option>
-          <option>Emotional Wellbeing Support</option>
-          <option>Personal Development</option>
-          <option>I'd like to discuss options</option>
-        </select>
-        <label for="preferred-time">Preferred day or time (optional)</label>
-        <input id="preferred-time" name="time" placeholder="e.g. weekday afternoon">
-        <button class="button button-primary form-submit" type="submit">Request via WhatsApp <span>↗</span></button>
-        <p id="form-message" class="form-message" role="status"></p>
-      </form>
+<form id="appointment-form" class="appointment-form">
+  <label for="client-name">Your name</label>
+  <input
+    id="client-name"
+    name="name"
+    autocomplete="name"
+    required
+    placeholder="How should we address you?"
+  >
+
+  <label for="client-phone">Your phone number</label>
+  <input
+    id="client-phone"
+    name="phone"
+    type="tel"
+    autocomplete="tel"
+    required
+    placeholder="e.g. 07xx xxx xxx"
+  >
+
+  <label for="client-email">Your email address</label>
+  <input
+    id="client-email"
+    name="email"
+    type="email"
+    autocomplete="email"
+    required
+    placeholder="you@example.com"
+  >
+
+  <label for="session-type">What would you like support with?</label>
+  <select id="session-type" name="service" required>
+    <option value="">Choose a service</option>
+    <option>Individual Counselling</option>
+    <option>Family &amp; Relationship Counselling</option>
+    <option>Grief &amp; Bereavement Support</option>
+    <option>Stress &amp; Anxiety Management</option>
+    <option>Emotional Wellbeing Support</option>
+    <option>Personal Development</option>
+  </select>
+
+  <label for="appointment-date">Choose an appointment date</label>
+  <input
+    id="appointment-date"
+    name="date"
+    type="date"
+    required
+  >
+
+  <label for="appointment-time">Available appointment time</label>
+  <select id="appointment-time" name="time" required disabled>
+    <option value="">Select a date first</option>
+  </select>
+
+  <button class="button button-primary form-submit" type="submit">
+    Book Appointment <span>↗</span>
+  </button>
+
+  <p id="form-message" class="form-message" role="status"></p>
+</form>
     </section>
 
     <section class="section contact" id="contact">
