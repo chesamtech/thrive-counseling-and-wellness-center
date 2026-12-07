@@ -1,4 +1,5 @@
-﻿import { initializeApp } from
+﻿
+import { initializeApp } from
   "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
 import {
@@ -14,6 +15,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
 const API_URL = "https://thrive-booking-backend.onrender.com";
+
 const statusElement = document.getElementById("appointments-status");
 const appointmentsList = document.getElementById("appointments-list");
 const signOutButton = document.getElementById("sign-out-button");
@@ -44,8 +46,6 @@ onAuthStateChanged(auth, async (user) => {
         }
       }
     );
-
-    const verification = await verificationResponse.json();
 
     if (!verificationResponse.ok) {
       throw new Error("Administrator access could not be verified.");
@@ -79,96 +79,186 @@ onAuthStateChanged(auth, async (user) => {
     confirmedElement.textContent = confirmedCount;
     otherElement.textContent = appointments.length - confirmedCount;
 
-    appointmentsList.replaceChildren();
+    // Create appointment search and filter controls.
+    const toolbar = document.createElement("div");
+    toolbar.className = "appointment-filters";
 
-    if (appointments.length === 0) {
-      statusElement.textContent = "No appointments found.";
-      return;
+    const searchInput = document.createElement("input");
+    searchInput.type = "search";
+    searchInput.placeholder = "Search client name or booking reference...";
+    searchInput.setAttribute("aria-label", "Search appointments");
+
+    const filterSelect = document.createElement("select");
+    filterSelect.setAttribute("aria-label", "Filter appointments");
+
+    const filters = [
+      { value: "all", label: "All appointments" },
+      { value: "upcoming", label: "Upcoming" },
+      { value: "completed", label: "Completed" },
+      { value: "cancelled", label: "Cancelled" }
+    ];
+
+    filters.forEach((filter) => {
+      const option = document.createElement("option");
+      option.value = filter.value;
+      option.textContent = filter.label;
+      filterSelect.appendChild(option);
+    });
+
+    toolbar.append(searchInput, filterSelect);
+
+    appointmentsList.parentElement.insertBefore(
+      toolbar,
+      appointmentsList
+    );
+
+    function getAppointmentDateTime(appointment) {
+      return new Date(
+        `${appointment.date}T${appointment.time}:00+03:00`
+      );
     }
 
-    statusElement.textContent =
-      `Showing ${appointments.length} appointment(s).`;
+    function renderAppointments() {
+      const selectedFilter = filterSelect.value;
+      const searchTerm = searchInput.value.trim().toLowerCase();
+      const now = Date.now();
 
-    appointments.forEach((appointment) => {
-      const card = document.createElement("article");
-      card.className = "appointment-card";
+      const filteredAppointments = appointments.filter((appointment) => {
+        const appointmentDateTime =
+          getAppointmentDateTime(appointment).getTime();
 
-      const heading = document.createElement("h3");
-      heading.textContent =
-        `${appointment.client?.name || "Client"} — ${appointment.service}`;
+        const clientName =
+          appointment.client?.name || "";
 
-      const date = document.createElement("p");
-      date.textContent = `Date: ${appointment.date}`;
+        const bookingReference =
+          appointment.bookingReference || "";
 
-      const time = document.createElement("p");
-      time.textContent = `Time: ${appointment.time}`;
+        const matchesSearch =
+          clientName.toLowerCase().includes(searchTerm) ||
+          bookingReference.toLowerCase().includes(searchTerm);
 
-      const reference = document.createElement("p");
-      reference.textContent =
-        `Reference: ${appointment.bookingReference}`;
+        let matchesFilter = true;
 
-      const status = document.createElement("p");
-      status.innerHTML = "Status: ";
+        if (selectedFilter === "upcoming") {
+          matchesFilter =
+            appointment.status === "confirmed" &&
+            appointmentDateTime > now;
+        }
 
-      const statusLabel = document.createElement("span");
-      statusLabel.className = "status-label";
-      statusLabel.textContent = appointment.status || "Unknown";
+        if (selectedFilter === "completed") {
+          matchesFilter = appointment.status === "completed";
+        }
 
-      status.appendChild(statusLabel);
+        if (selectedFilter === "cancelled") {
+          matchesFilter = appointment.status === "cancelled";
+        }
 
-            card.append(heading, date, time, reference, status);
+        return matchesSearch && matchesFilter;
+      });
 
-      if (appointment.status === "confirmed") {
-        const cancelButton = document.createElement("button");
-        cancelButton.type = "button";
-        cancelButton.className = "button";
-        cancelButton.textContent = "Cancel appointment";
+      appointmentsList.replaceChildren();
 
-        cancelButton.addEventListener("click", async () => {
-          const confirmed = window.confirm(
-            `Cancel appointment ${appointment.bookingReference} for ${appointment.client?.name || "this client"}?`
-          );
+      statusElement.textContent =
+        `Showing ${filteredAppointments.length} of ${appointments.length} appointment(s).`;
 
-          if (!confirmed) return;
+      if (filteredAppointments.length === 0) {
+        statusElement.textContent = "No matching appointments found.";
+        return;
+      }
 
-          cancelButton.disabled = true;
-          cancelButton.textContent = "Cancelling...";
+      filteredAppointments.forEach((appointment) => {
+        const card = document.createElement("article");
+        card.className = "appointment-card";
 
-          try {
-            const cancelResponse = await fetch(
-              `${API_URL}/api/admin/appointments/${encodeURIComponent(appointment.id)}/cancel`,
-              {
-                method: "PATCH",
-                headers: {
-                  Authorization: `Bearer ${idToken}`
-                }
-              }
+        const heading = document.createElement("h3");
+        heading.textContent =
+          `${appointment.client?.name || "Client"} — ${appointment.service}`;
+
+        const date = document.createElement("p");
+        date.textContent = `Date: ${appointment.date}`;
+
+        const time = document.createElement("p");
+        time.textContent = `Time: ${appointment.time}`;
+
+        const reference = document.createElement("p");
+        reference.textContent =
+          `Reference: ${appointment.bookingReference}`;
+
+        const status = document.createElement("p");
+        status.textContent = "Status: ";
+
+        const statusLabel = document.createElement("span");
+        statusLabel.className = "status-label";
+        statusLabel.textContent = appointment.status || "Unknown";
+
+        status.appendChild(statusLabel);
+
+        card.append(heading, date, time, reference, status);
+
+        const appointmentDateTime =
+          getAppointmentDateTime(appointment);
+
+        const hoursUntilAppointment =
+          (appointmentDateTime.getTime() - Date.now()) /
+          (60 * 60 * 1000);
+
+        // Cancellation is available only at least 24 hours in advance.
+        if (
+          appointment.status === "confirmed" &&
+          hoursUntilAppointment >= 24
+        ) {
+          const cancelButton = document.createElement("button");
+          cancelButton.type = "button";
+          cancelButton.className = "button";
+          cancelButton.textContent = "Cancel appointment";
+
+          cancelButton.addEventListener("click", async () => {
+            const confirmed = window.confirm(
+              `Cancel appointment ${appointment.bookingReference} for ${appointment.client?.name || "this client"}?`
             );
 
-            const cancelResult = await cancelResponse.json();
+            if (!confirmed) return;
 
-            if (!cancelResponse.ok) {
-              throw new Error(
-                cancelResult.message || "Could not cancel appointment."
+            cancelButton.disabled = true;
+            cancelButton.textContent = "Cancelling...";
+
+            try {
+              const cancelResponse = await fetch(
+                `${API_URL}/api/admin/appointments/${encodeURIComponent(appointment.id)}/cancel`,
+                {
+                  method: "PATCH",
+                  headers: {
+                    Authorization: `Bearer ${idToken}`
+                  }
+                }
               );
+
+              const cancelResult = await cancelResponse.json();
+
+              if (!cancelResponse.ok) {
+                throw new Error(
+                  cancelResult.message || "Could not cancel appointment."
+                );
+              }
+
+              window.alert("Appointment cancelled successfully.");
+              window.location.reload();
+
+            } catch (error) {
+              window.alert(error.message);
+              cancelButton.disabled = false;
+              cancelButton.textContent = "Cancel appointment";
             }
+          });
 
-            window.alert("Appointment cancelled successfully.");
-            window.location.reload();
+          card.appendChild(cancelButton);
+        }
 
-          } catch (error) {
-            window.alert(error.message);
-            cancelButton.disabled = false;
-            cancelButton.textContent = "Cancel appointment";
-          }
-        });
-
-        card.appendChild(cancelButton);
-                const appointmentDateTime = new Date(
-          `${appointment.date}T${appointment.time}:00+03:00`
-        );
-
-        if (appointmentDateTime.getTime() <= Date.now()) {
+        // Completion is available only after the scheduled appointment time.
+        if (
+          appointment.status === "confirmed" &&
+          appointmentDateTime.getTime() <= Date.now()
+        ) {
           const completeButton = document.createElement("button");
           completeButton.type = "button";
           completeButton.className = "button";
@@ -215,10 +305,16 @@ onAuthStateChanged(auth, async (user) => {
 
           card.appendChild(completeButton);
         }
-      }
 
-      appointmentsList.appendChild(card);
-    });
+        appointmentsList.appendChild(card);
+      });
+    }
+
+    // Update the appointment list whenever the controls change.
+    filterSelect.addEventListener("change", renderAppointments);
+    searchInput.addEventListener("input", renderAppointments);
+
+    renderAppointments();
 
   } catch (error) {
     console.error("Dashboard error:", error);
