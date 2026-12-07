@@ -116,7 +116,56 @@ onAuthStateChanged(auth, async (user) => {
 
       status.appendChild(statusLabel);
 
-      card.append(heading, date, time, reference, status);
+            card.append(heading, date, time, reference, status);
+
+      if (appointment.status === "confirmed") {
+        const cancelButton = document.createElement("button");
+        cancelButton.type = "button";
+        cancelButton.className = "button";
+        cancelButton.textContent = "Cancel appointment";
+
+        cancelButton.addEventListener("click", async () => {
+          const confirmed = window.confirm(
+            `Cancel appointment ${appointment.bookingReference} for ${appointment.client?.name || "this client"}?`
+          );
+
+          if (!confirmed) return;
+
+          cancelButton.disabled = true;
+          cancelButton.textContent = "Cancelling...";
+
+          try {
+            const cancelResponse = await fetch(
+              `${API_URL}/api/admin/appointments/${encodeURIComponent(appointment.id)}/cancel`,
+              {
+                method: "PATCH",
+                headers: {
+                  Authorization: `Bearer ${idToken}`
+                }
+              }
+            );
+
+            const cancelResult = await cancelResponse.json();
+
+            if (!cancelResponse.ok) {
+              throw new Error(
+                cancelResult.message || "Could not cancel appointment."
+              );
+            }
+
+            window.alert("Appointment cancelled successfully.");
+            window.location.reload();
+
+          } catch (error) {
+            window.alert(error.message);
+            cancelButton.disabled = false;
+            cancelButton.textContent = "Cancel appointment";
+          }
+        });
+
+        card.appendChild(cancelButton);
+      }
+
       appointmentsList.appendChild(card);
     });
 
