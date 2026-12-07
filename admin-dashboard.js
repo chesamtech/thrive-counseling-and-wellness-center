@@ -194,7 +194,67 @@ onAuthStateChanged(auth, async (user) => {
         status.appendChild(statusLabel);
 
         card.append(heading, date, time, reference, status);
+        // Display the client's contact details.
+        const phone = String(appointment.client?.phone || "").trim();
+        const email = String(appointment.client?.email || "").trim();
 
+        const contactSection = document.createElement("div");
+        contactSection.className = "client-contact";
+
+        const contactHeading = document.createElement("h4");
+        contactHeading.textContent = "Client Contact";
+
+        contactSection.appendChild(contactHeading);
+
+        if (phone) {
+          const phoneDigits = phone.replace(/\D/g, "");
+
+          const phoneText = document.createElement("p");
+          phoneText.textContent = `Phone: ${phone}`;
+
+          const callLink = document.createElement("a");
+          callLink.href = `tel:${phoneDigits}`;
+          callLink.textContent = "Call client";
+          callLink.className = "button";
+
+          contactSection.append(phoneText, callLink);
+
+          // Convert Kenyan numbers to WhatsApp format.
+          let whatsappNumber = phoneDigits;
+
+          if (whatsappNumber.startsWith("0")) {
+            whatsappNumber = "254" + whatsappNumber.substring(1);
+          } else if (whatsappNumber.length === 9) {
+            whatsappNumber = "254" + whatsappNumber;
+          }
+
+          if (/^254[17]\d{8}$/.test(whatsappNumber)) {
+            const whatsappLink = document.createElement("a");
+            whatsappLink.href = `https://wa.me/${whatsappNumber}`;
+            whatsappLink.target = "_blank";
+            whatsappLink.rel = "noopener noreferrer";
+            whatsappLink.textContent = "Chat on WhatsApp";
+            whatsappLink.className = "button";
+
+            contactSection.appendChild(whatsappLink);
+          }
+        }
+
+        if (email) {
+          const emailLink = document.createElement("a");
+          emailLink.href = `mailto:${email}`;
+          emailLink.textContent = `Email: ${email}`;
+
+          contactSection.appendChild(emailLink);
+        }
+
+        if (!phone && !email) {
+          const unavailable = document.createElement("p");
+          unavailable.textContent = "Contact details unavailable.";
+          contactSection.appendChild(unavailable);
+        }
+
+        card.appendChild(contactSection);
         const appointmentDateTime =
           getAppointmentDateTime(appointment);
 
