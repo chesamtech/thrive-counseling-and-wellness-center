@@ -164,6 +164,57 @@ onAuthStateChanged(auth, async (user) => {
         });
 
         card.appendChild(cancelButton);
+                const appointmentDateTime = new Date(
+          `${appointment.date}T${appointment.time}:00+03:00`
+        );
+
+        if (appointmentDateTime.getTime() <= Date.now()) {
+          const completeButton = document.createElement("button");
+          completeButton.type = "button";
+          completeButton.className = "button";
+          completeButton.textContent = "Mark as Completed";
+
+          completeButton.addEventListener("click", async () => {
+            const confirmed = window.confirm(
+              `Mark appointment ${appointment.bookingReference} as completed?`
+            );
+
+            if (!confirmed) return;
+
+            completeButton.disabled = true;
+            completeButton.textContent = "Updating...";
+
+            try {
+              const completeResponse = await fetch(
+                `${API_URL}/api/admin/appointments/${encodeURIComponent(appointment.id)}/complete`,
+                {
+                  method: "PATCH",
+                  headers: {
+                    Authorization: `Bearer ${idToken}`
+                  }
+                }
+              );
+
+              const completeResult = await completeResponse.json();
+
+              if (!completeResponse.ok) {
+                throw new Error(
+                  completeResult.message || "Could not complete appointment."
+                );
+              }
+
+              window.alert("Appointment marked as completed.");
+              window.location.reload();
+
+            } catch (error) {
+              window.alert(error.message);
+              completeButton.disabled = false;
+              completeButton.textContent = "Mark as Completed";
+            }
+          });
+
+          card.appendChild(completeButton);
+        }
       }
 
       appointmentsList.appendChild(card);
